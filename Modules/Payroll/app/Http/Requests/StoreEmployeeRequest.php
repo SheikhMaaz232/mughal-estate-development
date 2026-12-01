@@ -36,6 +36,10 @@ class StoreEmployeeRequest extends FormRequest
             'basic_salary' => 'nullable|numeric|min:0',
             'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'nullable|string',
+            'attendance_devices' => 'nullable|array',
+            'attendance_devices.*' => 'array',
+            'attendance_devices.*.device_id' => 'required_with:attendance_devices.*.device_user_id|integer|exists:attendance_devices,id|distinct',
+            'attendance_devices.*.device_user_id' => 'required_with:attendance_devices.*.device_id|string|max:255',
 
             // Contacts validation
             'contacts' => 'nullable|array',
@@ -103,6 +107,7 @@ class StoreEmployeeRequest extends FormRequest
             'allowances' => $this->allowances ?? [],
             'deductions' => $this->deductions ?? [],
             'leave_balances' => $this->leave_balances ?? [],
+            'attendance_devices' => $this->attendance_devices ?? [],
         ]);
 
         // Filter out completely empty sections
@@ -122,6 +127,11 @@ class StoreEmployeeRequest extends FormRequest
             'leave_balances' => array_filter($this->leave_balances, function($balance) {
                 return isset($balance['leave_type_id']) || isset($balance['total_days']) || isset($balance['used_days']);
             }),
+            'attendance_devices' => is_array($this->attendance_devices)
+                ? array_filter($this->attendance_devices, function ($mapping) {
+                    return !is_array($mapping) || !empty($mapping['device_id']) || !empty($mapping['device_user_id']);
+                })
+                : $this->attendance_devices,
         ]);
     }
 }

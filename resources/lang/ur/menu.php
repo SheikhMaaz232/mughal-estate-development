@@ -102,6 +102,8 @@ return [
     'outstanding-receivables' => 'بقایا جات',
     'receipt-history' => 'رسیدوں کی تاریخ',
     'executive-reports' => 'ایگزیکٹو رپورٹس',
+    'monthly-reports' => 'ماہانہ رپورٹس',
+    'monthly-receiving-report' => 'ماہانہ وصولی رپورٹ',
     'notebooks' => 'نوٹ بکس',
     'approvals' => 'منظوریاں',
     'brv_approval' => 'بی آر وی کی منظوری',

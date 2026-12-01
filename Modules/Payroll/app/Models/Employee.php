@@ -113,6 +113,11 @@ class Employee extends Model implements Auditable
         return $this->belongsTo(Shift::class);
     }
 
+    public function attendanceDeviceMappings(): HasMany
+    {
+        return $this->hasMany(EmployeeAttendanceDevice::class);
+    }
+
     public function weeklyHolidays(): HasMany
     {
         return $this->hasMany(EmployeeWeeklyHoliday::class);

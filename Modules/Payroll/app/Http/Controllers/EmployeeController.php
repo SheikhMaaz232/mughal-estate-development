@@ -64,7 +64,7 @@ class EmployeeController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreEmployeeRequest $request)
     {
         try {
 
@@ -99,7 +99,7 @@ class EmployeeController extends Controller
      */
     public function edit(Employee $employee)
     {
-        $employee->load(['contacts', 'banks', 'allowances', 'deductions', 'leaveBalances.leaveType', 'weeklyHolidays']);
+        $employee->load(['contacts', 'banks', 'allowances', 'deductions', 'leaveBalances.leaveType', 'weeklyHolidays', 'attendanceDeviceMappings']);
         $leaveTypes = LeaveType::orderBy('title_en')->get();
 
         return view('payroll::employees.edit', compact('employee', 'leaveTypes'), $this->getMasterData());

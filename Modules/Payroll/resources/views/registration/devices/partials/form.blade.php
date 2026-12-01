@@ -26,7 +26,7 @@
 </div>
 
 <div class="row">
-    <div class="col-md-6 mx-auto">
+    <div class="col-md-6">
         <label for="ip_address">@lang('payroll::messages.IPAddress')</label>
         <input type="text" name="ip_address" class="form-control" maxlength="50"
             value="{{ old('ip_address', @$device->ip_address ?? '') }}">
@@ -35,10 +35,19 @@
         @enderror
     </div>
 
-    <div class="col-md-6 mt-4">
+    <div class="col-md-3">
+        <label for="port">@lang('payroll::messages.device_port')</label>
+        <input type="number" name="port" id="port" class="form-control" min="1" max="65535"
+            value="{{ old('port', @$device->port ?? 4370) }}">
+        @error('port')
+            <div class="text-danger">{{ $message }}</div>
+        @enderror
+    </div>
+    <div class="col-md-3 mt-4">
         <label>
-            <input type="hidden" name="is_active" value="0">
-            <input type="checkbox" name="is_active" value="1" checked> 
+            <input type="checkbox" name="is_active" value="1"
+                @checked(old('is_active', @$device->is_active ?? true))>
+            @lang('payroll::messages.active')
         </label>
     </div>
 </div>

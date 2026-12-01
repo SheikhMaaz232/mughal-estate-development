@@ -1588,7 +1588,7 @@
                             </li>
 
                             <li
-                                class="nav-main-item{{ request()->is('exective-reports*') || request()->is('exective-reports.direct-products.filter.*') || request()->routeIs('executive-reports.notebooks.*', 'bank-receipt-voucher.approval-list', 'products.index', 'bookings.bookingListing', 'purchase-order.index', 'grn.index', 'purchase-invoice.index', 'plot-purchase-invoice.index', 'sale-invoice.index', 'purchase-return.index', 'bookingReturns.index', 'client-invoices.index', 'contractor-bills.index') ? ' open' : '' }}">
+                                class="nav-main-item{{ request()->is('exective-reports*') || request()->is('exective-reports.direct-products.filter.*') || request()->routeIs('executive-reports.notebooks.*', 'executive-reports.monthly-reports.*', 'bank-receipt-voucher.approval-list', 'products.index', 'bookings.bookingListing', 'purchase-order.index', 'grn.index', 'purchase-invoice.index', 'plot-purchase-invoice.index', 'sale-invoice.index', 'purchase-return.index', 'bookingReturns.index', 'client-invoices.index', 'contractor-bills.index') ? ' open' : '' }}">
                                 @can('executive-reports.view')
                                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
                                         aria-haspopup="true" aria-expanded="true" href="#">
@@ -1708,6 +1708,21 @@
                                                 href="{{ route('exective.reports.booking.report.filter') }}">
                                                 <span class="nav-main-link-name">@lang('menu.booking-report')</span>
                                             </a>
+                                        </li>
+
+                                        <li class="nav-main-item{{ request()->routeIs('executive-reports.monthly-reports.*') ? ' open' : '' }}">
+                                            <a class="nav-main-link nav-main-link-submenu{{ request()->routeIs('executive-reports.monthly-reports.*') ? ' active' : '' }}"
+                                                data-toggle="submenu" aria-haspopup="true" aria-expanded="true" href="#">
+                                                <span class="nav-main-link-name">@lang('menu.monthly-reports')</span>
+                                            </a>
+                                            <ul class="nav-main-submenu">
+                                                <li class="nav-main-item">
+                                                    <a class="nav-main-link{{ request()->routeIs('executive-reports.monthly-reports.receiving.*') ? ' active' : '' }}"
+                                                        href="{{ route('executive-reports.monthly-reports.receiving.filter') }}">
+                                                        <span class="nav-main-link-name">@lang('menu.monthly-receiving-report')</span>
+                                                    </a>
+                                                </li>
+                                            </ul>
                                         </li>
 
                                         <li class="nav-main-item">

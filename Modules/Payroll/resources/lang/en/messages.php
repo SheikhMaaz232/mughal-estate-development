@@ -444,6 +444,7 @@ return [
     'in-active' => 'In Active',
     'allowances-management' => 'Allowances Management',
     'IPAddress' => 'IP Address',
+    'device_port' => 'Device Port',
     'devices-management' => 'Devices Management',
     'list-of-devices' => 'List of Devices',
     'add-device' => 'Add Device',
@@ -535,6 +536,8 @@ return [
     'manual-attendance-saved' => 'Manual attendance saved successfully.',
     'designations-management' => 'Designations Management',
     'device_user_id' => 'Device User ID',
+    'attendance_device_mappings' => 'Attendance Device IDs',
+    'add_device_mapping' => 'Add Device ID',
 
 
 

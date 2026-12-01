@@ -32,9 +32,10 @@ class AttendanceDeviceController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name_en' => 'required',
-            'name_ur' => 'required',
-            'ip_address' => 'required',
+            'name_en' => 'required|string|max:50',
+            'name_ur' => 'required|string|max:50',
+            'ip_address' => 'required|string|max:50',
+            'port' => 'nullable|integer|between:1,65535',
         ]);
 
         AttendanceDevice::create([
@@ -42,7 +43,7 @@ class AttendanceDeviceController extends Controller
             'name_ur' => $request->name_ur,
             'ip_address' => $request->ip_address,
             'port' => $request->port ?? 4370,
-            'is_active' => $request->has('is_active'),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         return redirect()->route('payroll.devices.index')->with('success', __('payroll::messages.created'));
@@ -65,12 +66,19 @@ class AttendanceDeviceController extends Controller
     {
         $device = AttendanceDevice::findOrFail($id);
 
+        $request->validate([
+            'name_en' => 'required|string|max:50',
+            'name_ur' => 'required|string|max:50',
+            'ip_address' => 'required|string|max:50',
+            'port' => 'nullable|integer|between:1,65535',
+        ]);
+
         $device->update([
             'name_en' => $request->name_en,
             'name_ur' => $request->name_ur,
             'ip_address' => $request->ip_address,
             'port' => $request->port ?? 4370,
-            'is_active' => $request->has('is_active'),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         return redirect()->route('payroll.devices.index')->with('success', __('payroll::messages.updated'));

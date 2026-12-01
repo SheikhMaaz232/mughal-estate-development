@@ -137,16 +137,103 @@
                                         </div>
                                     </div>
 
-                                    <div class="row">
-                                        <div class="col-md-4 mb-3">
-                                            <label for="device_user_id" class="form-label">@lang('payroll::messages.device_user_id')</label>
-                                            <input type="number" step="0.01" name="device_user_id"
-                                                class="form-control @error('device_user_id') is-invalid @enderror"
-                                                value="{{ old('device_user_id', $employee->device_user_id ?? 0) }}">
-                                            @error('device_user_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                    @php
+                                        $attendanceDevices = \Modules\Payroll\App\Models\AttendanceDevice::orderBy('name_en')->get();
+                                        $attendanceDeviceMappings = old(
+                                            'attendance_devices',
+                                            isset($employee)
+                                                ? $employee->attendanceDeviceMappings->map(fn ($mapping) => [
+                                                    'device_id' => $mapping->device_id,
+                                                    'device_user_id' => $mapping->device_user_id,
+                                                ])->toArray()
+                                                : []
+                                        );
+                                        $attendanceDeviceMappings = is_array($attendanceDeviceMappings)
+                                            ? array_values($attendanceDeviceMappings)
+                                            : [];
+                                        if (empty($attendanceDeviceMappings)) {
+                                            $attendanceDeviceMappings = [[]];
+                                        }
+                                    @endphp
+                                    <div class="mb-3">
+                                        <label class="form-label">@lang('payroll::messages.attendance_device_mappings')</label>
+                                        <div id="attendance-device-mappings"
+                                            data-next-index="{{ count($attendanceDeviceMappings) }}">
+                                            @foreach ($attendanceDeviceMappings as $index => $mapping)
+                                                <div class="row align-items-end attendance-device-mapping mb-2">
+                                                    <div class="col-md-5">
+                                                        <label class="form-label">@lang('payroll::messages.devices')</label>
+                                                        <select name="attendance_devices[{{ $index }}][device_id]"
+                                                            class="form-select">
+                                                            <option value="">@lang('payroll::messages.select-device')</option>
+                                                            @foreach ($attendanceDevices as $device)
+                                                                <option value="{{ $device->id }}"
+                                                                    @selected(($mapping['device_id'] ?? '') == $device->id)>
+                                                                    {{ $device->{'name_' . app()->getLocale()} }}
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-5">
+                                                        <label class="form-label">@lang('payroll::messages.device_user_id')</label>
+                                                        <input type="text"
+                                                            name="attendance_devices[{{ $index }}][device_user_id]"
+                                                            class="form-control"
+                                                            value="{{ $mapping['device_user_id'] ?? '' }}">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <button type="button" class="btn btn-alt-danger w-100"
+                                                            onclick="this.closest('.attendance-device-mapping').remove()">
+                                                            <i class="fa fa-times"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            @endforeach
                                         </div>
+                                        <button type="button" class="btn btn-sm btn-alt-primary"
+                                            id="add-attendance-device-mapping">
+                                            <i class="fa fa-plus me-1"></i>@lang('payroll::messages.add_device_mapping')
+                                        </button>
+                                    </div>
+
+                                    <template id="attendance-device-mapping-template">
+                                        <div class="row align-items-end attendance-device-mapping mb-2">
+                                            <div class="col-md-5">
+                                                <label class="form-label">@lang('payroll::messages.devices')</label>
+                                                <select name="attendance_devices[__INDEX__][device_id]" class="form-select">
+                                                    <option value="">@lang('payroll::messages.select-device')</option>
+                                                    @foreach ($attendanceDevices as $device)
+                                                        <option value="{{ $device->id }}">
+                                                            {{ $device->{'name_' . app()->getLocale()} }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <label class="form-label">@lang('payroll::messages.device_user_id')</label>
+                                                <input type="text" name="attendance_devices[__INDEX__][device_user_id]"
+                                                    class="form-control">
+                                            </div>
+                                            <div class="col-md-2">
+                                                <button type="button" class="btn btn-alt-danger w-100"
+                                                    onclick="this.closest('.attendance-device-mapping').remove()">
+                                                    <i class="fa fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <script>
+                                        document.getElementById('add-attendance-device-mapping').addEventListener('click', function() {
+                                            const container = document.getElementById('attendance-device-mappings');
+                                            const template = document.getElementById('attendance-device-mapping-template');
+                                            const index = Number(container.dataset.nextIndex);
+                                            container.insertAdjacentHTML('beforeend', template.innerHTML.replace(/__INDEX__/g, index));
+                                            container.dataset.nextIndex = index + 1;
+                                        });
+                                    </script>
+
+                                    <div class="row">
                                         <div class="col-md-4 mb-3">
                                             <label for="cnic" class="required-field">@lang('payroll::messages.cnic')</label>
                                             <input type="text" name="cnic" id="cnic" maxlength="15"
@@ -241,22 +328,6 @@
                                                 @endforeach
                                             </select>
                                             @error('shift_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-md-6 mb-3">
-                                            <label for="device_id" class="form-label">@lang('payroll::messages.devices')</label>
-                                            <select name="device_id"
-                                                class="form-select @error('device_id') is-invalid @enderror">
-                                                <option value="">@lang('payroll::messages.select-device')</option>
-                                                @foreach (\Modules\Payroll\App\Models\AttendanceDevice::all() as $device)
-                                                    <option value="{{ $device->id }}" @selected(old('device_id', $employee->device_id ?? '') == $device->id)>
-                                                        {{ $device->{'name_' . app()->getLocale()} }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @error('device_id')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>

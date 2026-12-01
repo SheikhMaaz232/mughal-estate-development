@@ -100,15 +100,14 @@ class EmployeeService
                 'last_name_ur' => $data['last_name_ur'] ?? null,
                 'father_name_en' => $data['father_name_en'] ?? null,
                 'father_name_ur' => $data['father_name_ur'] ?? null,
-                'device_user_id' => $data['device_user_id'],
+                'device_user_id' => null,
                 'cnic' => $data['cnic'],
                 'dob' => $data['dob'] ?? null,
                 'gender' => $data['gender'] ?? null,
                 'marital_status' => $data['marital_status'] ?? null,
                 'shift_id' => $data['shift_id'] ?? null,
 
-                // Keep your existing device logic if intentional
-                'device_id' => $data['device_id'] ?? null,
+                'device_id' => null,
 
                 'department_id' => $data['department_id'] ?? null,
                 'designation_id' => $data['designation_id'] ?? null,
@@ -120,6 +119,8 @@ class EmployeeService
                     ? 'active'
                     : 'inactive',
             ]);
+
+            $this->syncAttendanceDeviceMappings($employee, $data['attendance_devices'] ?? []);
 
             // Contacts
             if (!empty($data['contacts'])) {
@@ -283,13 +284,13 @@ class EmployeeService
                 'last_name_ur' => $data['last_name_ur'] ?? null,
                 'father_name_en' => $data['father_name_en'] ?? null,
                 'father_name_ur' => $data['father_name_ur'] ?? null,
-                'device_user_id' => $data['device_user_id'],
+                'device_user_id' => null,
                 'cnic' => $data['cnic'],
                 'dob' => $data['dob'] ?? null,
                 'gender' => $data['gender'] ?? null,
                 'marital_status' => $data['marital_status'] ?? null,
                 'shift_id' => $data['shift_id'] ?? null,
-                'device_id' => $data['device_id'] ?? null,
+                'device_id' => null,
                 'department_id' => $data['department_id'] ?? null,
                 'designation_id' => $data['designation_id'] ?? null,
                 'joining_date' => $data['joining_date'] ?? null,
@@ -300,6 +301,8 @@ class EmployeeService
                     ? 'active'
                     : 'inactive',
             ]);
+
+            $this->syncAttendanceDeviceMappings($employee, $data['attendance_devices'] ?? []);
 
             // Contacts
             if (isset($data['contacts'])) {
@@ -356,6 +359,31 @@ class EmployeeService
                 'weeklyHolidays',
             ]);
         });
+    }
+
+    private function syncAttendanceDeviceMappings(Employee $employee, array $mappings): void
+    {
+        $mappings = collect($mappings)
+            ->filter(fn ($mapping) => !empty($mapping['device_id']) && isset($mapping['device_user_id']) && $mapping['device_user_id'] !== '')
+            ->unique('device_id')
+            ->values();
+
+        $employee->attendanceDeviceMappings()->delete();
+
+        foreach ($mappings as $mapping) {
+            $employee->attendanceDeviceMappings()->create([
+                'device_id' => $mapping['device_id'],
+                'device_user_id' => trim((string) $mapping['device_user_id']),
+            ]);
+        }
+
+        $primaryMapping = $mappings->first();
+        $employee->update([
+            'device_id' => $primaryMapping['device_id'] ?? null,
+            'device_user_id' => isset($primaryMapping['device_user_id'])
+                ? trim((string) $primaryMapping['device_user_id'])
+                : null,
+        ]);
     }
 
     /**

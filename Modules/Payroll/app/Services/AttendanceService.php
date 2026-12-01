@@ -13,13 +13,22 @@ class AttendanceService
 {
     public function processDate($date)
     {
-        $employees = Employee::with('shift', 'weeklyHolidays')->get();
+        $employees = Employee::with('shift', 'weeklyHolidays', 'attendanceDeviceMappings')->get();
         $dateCarbon = Carbon::parse($date);
 
         foreach ($employees as $employee) {
 
-            //  Skip if no device user id
-            if (!$employee->device_id) {
+            $deviceMappings = $employee->attendanceDeviceMappings;
+            if ($deviceMappings->isEmpty() && $employee->device_id && $employee->device_user_id !== null) {
+                $deviceMappings = collect([
+                    (object) [
+                        'device_id' => $employee->device_id,
+                        'device_user_id' => $employee->device_user_id,
+                    ],
+                ]);
+            }
+
+            if ($deviceMappings->isEmpty()) {
                 continue;
             }
 
@@ -34,9 +43,17 @@ class AttendanceService
             }
 
 
-            $logs = AttendanceLog::where('device_id', $employee->device_id)
-                ->where('device_user_id', $employee->device_user_id)
-                ->whereDate('punch_time', $date)->orderBy('punch_time')->get();
+            $logs = AttendanceLog::whereDate('punch_time', $date)
+                ->where(function ($query) use ($deviceMappings) {
+                    foreach ($deviceMappings as $mapping) {
+                        $query->orWhere(function ($mappingQuery) use ($mapping) {
+                            $mappingQuery->where('device_id', $mapping->device_id)
+                                ->where('device_user_id', $mapping->device_user_id);
+                        });
+                    }
+                })
+                ->orderBy('punch_time')
+                ->get();
 
             $holiday = Holiday::whereDate('date', $date)->first();
 
