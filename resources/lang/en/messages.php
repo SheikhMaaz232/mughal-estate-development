@@ -1410,6 +1410,7 @@ return [
     'no_receiving_records_found' => 'No receiving records found for the selected filters.',
     'monthly_expense_summary' => 'Monthly Expense Summary',
     'no_expense_records_found' => 'No expense records found for the selected filters.',
+    'print_summary' => 'Print Summary',
     'transfer_charges' => 'Transfer Charges',
     'others' => 'Others',
     'bank_book' => 'Bank Book',

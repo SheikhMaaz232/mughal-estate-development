@@ -24,6 +24,11 @@
             font-size: 18px;
         }
 
+        .report-project {
+            text-align: center;
+            font-weight: bold;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -69,10 +74,32 @@
             font-weight: bold;
         }
 
+        .print-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .print-controls button {
+            padding: 8px 14px;
+            font: inherit;
+            cursor: pointer;
+        }
+
         @media print {
             @page {
                 size: landscape;
                 margin: 10mm;
+            }
+
+            .print-controls {
+                display: none;
+            }
+
+            body[data-print-mode="summary"] .details-section,
+            body[data-print-mode="details"] .summary-section {
+                display: none;
             }
 
             .project-header,
@@ -84,6 +111,10 @@
 </head>
 
 <body>
+    <div class="print-controls">
+        <button type="button" onclick="printReport('summary')">@lang('messages.print_summary')</button>
+        <button type="button" onclick="printReport('details')">@lang('messages.print_report')</button>
+    </div>
     <h2>@lang('menu.monthly-expense-report')</h2>
     @php
         $formatReportDate = fn ($date) => $date
@@ -93,7 +124,9 @@
     <p style="text-align:center">
         {{ $formatReportDate($filters['from_date'] ?? null) }} — {{ $formatReportDate($filters['to_date'] ?? null) }}
     </p>
+    <p class="report-project">@lang('messages.project'): {{ $projectLabel }}</p>
 
+    <div class="details-section">
     @forelse ($projectsReport as $projectReport)
         @php
             $projectName = app()->getLocale() === 'ur'
@@ -167,7 +200,9 @@
     @empty
         <p style="text-align:center">@lang('messages.no_expense_records_found')</p>
     @endforelse
+    </div>
 
+    <section class="summary-section">
     <h3>@lang('messages.monthly_expense_summary')</h3>
     <table class="summary-table">
         <colgroup>
@@ -207,6 +242,16 @@
             </tr>
         </tbody>
     </table>
+    </section>
+    <script>
+        function printReport(mode) {
+            document.body.setAttribute('data-print-mode', mode);
+            window.addEventListener('afterprint', function clearPrintMode() {
+                document.body.removeAttribute('data-print-mode');
+            }, { once: true });
+            window.print();
+        }
+    </script>
 </body>
 
 </html>

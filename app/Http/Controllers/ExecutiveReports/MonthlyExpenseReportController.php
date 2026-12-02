@@ -27,6 +27,16 @@ class MonthlyExpenseReportController extends Controller
             'project_id.*' => ['integer', 'exists:projects,id'],
         ]);
 
+        $selectedProjects = Project::when(
+            $filters['project_id'] ?? [],
+            fn ($query, $ids) => $query->whereIn('id', $ids)
+        )->orderBy('name_en')->get(['name_en', 'name_ur']);
+        $projectLabel = $selectedProjects->isEmpty()
+            ? __('messages.all_projects')
+            : $selectedProjects->map(fn (Project $project) => app()->getLocale() === 'ur'
+                ? ($project->name_ur ?: $project->name_en)
+                : $project->name_en)->implode(', ');
+
         $entries = AccountLedger::with(['project', 'detailAccount'])
             ->whereHas('detailAccount', fn ($query) => $query->where('main_head_id', 4))
             ->when($filters['from_date'] ?? null, fn ($query, $date) => $query->whereDate('date', '>=', $date))
@@ -61,6 +71,7 @@ class MonthlyExpenseReportController extends Controller
             'filters' => $filters,
             'projectsReport' => $projectsReport,
             'grandTotal' => $entries->sum('expense_amount'),
+            'projectLabel' => $projectLabel,
         ]);
     }
 }

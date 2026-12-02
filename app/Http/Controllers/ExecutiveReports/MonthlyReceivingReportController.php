@@ -34,6 +34,16 @@ class MonthlyReceivingReportController extends Controller
             'fee_mode' => ['required', 'in:with_fees,without_fees'],
         ]);
 
+        $selectedProjects = Project::when(
+            $filters['project_id'] ?? [],
+            fn ($query, $ids) => $query->whereIn('id', $ids)
+        )->orderBy('name_en')->get(['name_en', 'name_ur']);
+        $projectLabel = $selectedProjects->isEmpty()
+            ? __('messages.all_projects')
+            : $selectedProjects->map(fn (Project $project) => app()->getLocale() === 'ur'
+                ? ($project->name_ur ?: $project->name_en)
+                : $project->name_en)->implode(', ');
+
         $receipts = AccountLedger::with(['project', 'party'])
             ->where('credit', '>', 0)
             ->whereNotNull('party_id')
@@ -149,6 +159,7 @@ class MonthlyReceivingReportController extends Controller
             'purposeTypes' => $purposeTypes,
             'purposeLabels' => $purposeLabels,
             'grandTotal' => $receipts->sum('credit'),
+            'projectLabel' => $projectLabel,
         ]);
     }
 
