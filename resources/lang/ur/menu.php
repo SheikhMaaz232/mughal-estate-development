@@ -104,6 +104,7 @@ return [
     'executive-reports' => 'ایگزیکٹو رپورٹس',
     'monthly-reports' => 'ماہانہ رپورٹس',
     'monthly-receiving-report' => 'ماہانہ وصولی رپورٹ',
+    'monthly-expense-report' => 'ماہانہ اخراجات کی رپورٹ',
     'notebooks' => 'نوٹ بکس',
     'approvals' => 'منظوریاں',
     'brv_approval' => 'بی آر وی کی منظوری',

@@ -13,6 +13,7 @@ use App\Http\Controllers\ConstructionModule\TenderController;
 use App\Http\Controllers\ConstructionModule\WorkOrderController;
 use App\Http\Controllers\ConstructionModule\WorkProgressController;
 use App\Http\Controllers\ExecutiveReports\MonthlyReceivingReportController;
+use App\Http\Controllers\ExecutiveReports\MonthlyExpenseReportController;
 use App\Http\Controllers\ExecutiveReports\NotebookController;
 use App\Http\Controllers\LandPurchase\LandRegistrationController;
 use App\Http\Controllers\LandPurchase\RegistryTypeController;
@@ -536,6 +537,15 @@ Route::middleware(['auth'])->group(function () {
         ->group(function () {
             Route::get('/receiving', 'filter')->name('receiving.filter');
             Route::get('/receiving/report', 'report')->name('receiving.report');
+        });
+
+    Route::prefix('executive-reports/monthly-reports')
+        ->name('executive-reports.monthly-reports.')
+        ->middleware('can:executive-reports.view')
+        ->controller(MonthlyExpenseReportController::class)
+        ->group(function () {
+            Route::get('/expenses', 'filter')->name('expenses.filter');
+            Route::get('/expenses/report', 'report')->name('expenses.report');
         });
 
     Route::get(

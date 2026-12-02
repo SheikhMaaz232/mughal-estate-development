@@ -1722,6 +1722,12 @@
                                                         <span class="nav-main-link-name">@lang('menu.monthly-receiving-report')</span>
                                                     </a>
                                                 </li>
+                                                <li class="nav-main-item">
+                                                    <a class="nav-main-link{{ request()->routeIs('executive-reports.monthly-reports.expenses.*') ? ' active' : '' }}"
+                                                        href="{{ route('executive-reports.monthly-reports.expenses.filter') }}">
+                                                        <span class="nav-main-link-name">@lang('menu.monthly-expense-report')</span>
+                                                    </a>
+                                                </li>
                                             </ul>
                                         </li>
 

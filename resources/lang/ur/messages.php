@@ -1393,6 +1393,8 @@ return [
     'received_amount' => 'وصول شدہ رقم',
     'month' => 'مہینہ',
     'no_receiving_records_found' => 'منتخب کردہ فلٹرز کے لیے کوئی وصولی ریکارڈ نہیں ملا۔',
+    'monthly_expense_summary' => 'ماہانہ اخراجات کا خلاصہ',
+    'no_expense_records_found' => 'منتخب کردہ فلٹرز کے لیے کوئی اخراجات کا ریکارڈ نہیں ملا۔',
     'transfer_charges' => 'ٹرانسفر چارجز',
     'others' => 'دیگر',
     'bank_book' => 'بینک بک',

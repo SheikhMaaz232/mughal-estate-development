@@ -101,7 +101,7 @@ class BookingReturnApplicationService
             'detail_account_id' => $customerAccount,
             'document_number' => $documentNo,
             'description_en' => "Sale reversal of {$productNameEN} of {$partyNameEN}",
-            'description_ur' => "{$partyNameUR}  کے {$productNameEN} کی واپسی",
+            'description_ur' => "{$partyNameUR}  کے {$productNameUR} کی واپسی",
             'debit' => 0,
             'credit' => $totalAmount,
         ]);
@@ -188,7 +188,7 @@ class BookingReturnApplicationService
                 'party_id' => $partyId,
                 'detail_account_id' => $customerAccount,
                 'document_number' => $documentNo,
-                'description_en' => "Payable Amount of {$partyNameEN} of {$productNameUR} shift to liability Account.",
+                'description_en' => "Payable Amount of {$partyNameEN} of {$productNameEN} shift to liability Account.",
                 'description_ur' => "{$partyNameUR} کی {$productNameUR} کی قابلِ ادائیگی رقم واجبات اکاؤنٹ میں منتقل کر دی گئی۔",
                 'debit' => $difference,
                 'credit' => 0,

@@ -102,6 +102,7 @@ return [
     'executive-reports' => 'Executive Reports',
     'monthly-reports' => 'Monthly Reports',
     'monthly-receiving-report' => 'Monthly Receiving Report',
+    'monthly-expense-report' => 'Monthly Expense Report',
     'notebooks' => 'Notebooks',
     'approvals' => 'Approvals',
     'brv_approval' => 'BRV Approval',
