@@ -136,6 +136,9 @@ class BookingApplicationService
         }
 
         if ($booking->commission > 0) {
+            $receivableDealerProjectId = $this->getCommissionAccountProjectId($booking->receivable_dealer_id, $booking->project_id);
+            $receivableIncomeProjectId = $this->getCommissionAccountProjectId($booking->receivable_income_account_id, $booking->project_id);
+
             $commissionCreditData = [
                 'date' => $booking->date,
                 'project_id' => $booking->project_id,
@@ -195,7 +198,7 @@ class BookingApplicationService
 
             $receivableCommissionCreditData = [
                 'date' => $booking->date,
-                'project_id' => $booking->project_id,
+                'project_id' => $receivableIncomeProjectId,
                 'invoice_id' => $booking->id,
                 'is_fee_entry' => 0,
                 'transaction_type' => null,
@@ -213,7 +216,7 @@ class BookingApplicationService
 
             $generalJournalsReceivableCommissionCreditData = [
                 'date' => $booking->date,
-                'project_id' => $booking->project_id,
+                'project_id' => $receivableIncomeProjectId,
                 'invoice_id' => $booking->id,
                 'is_fee_entry' => 0,
                 'transaction_type' => null,
@@ -231,7 +234,7 @@ class BookingApplicationService
 
             $receivableCommissionDebitData = [
                 'date' => $booking->date,
-                'project_id' => $booking->project_id,
+                'project_id' => $receivableDealerProjectId,
                 'invoice_id' => $booking->id,
                 'is_fee_entry' => 0,
                 'transaction_type' => null,
@@ -249,7 +252,7 @@ class BookingApplicationService
 
             $generalJournalsReceivableCommissionDebitData = [
                 'date' => $booking->date,
-                'project_id' => $booking->project_id,
+                'project_id' => $receivableDealerProjectId,
                 'invoice_id' => $booking->id,
                 'is_fee_entry' => 0,
                 'transaction_type' => null,
@@ -268,9 +271,12 @@ class BookingApplicationService
         }
 
         if ($booking->burj_commission > 0) {
+            $dealerProjectId = $this->getCommissionAccountProjectId($booking->dealer_id, $booking->project_id);
+            $expenseProjectId = $this->getCommissionAccountProjectId($booking->exp_account_id, $booking->project_id);
+
             $burjCommissionCreditData = [
                 'date' => $booking->date,
-                'project_id' => $booking->project_id,
+                'project_id' => $dealerProjectId,
                 'invoice_id' => $booking->id,
                 'is_fee_entry' => 0,
                 'transaction_type' => null,
@@ -284,7 +290,7 @@ class BookingApplicationService
             ];
             $burjCommissionDebitData = [
                 'date' => $booking->date,
-                'project_id' => $booking->project_id,
+                'project_id' => $expenseProjectId,
                 'invoice_id' => $booking->id,
                 'is_fee_entry' => 0,
                 'transaction_type' => null,
@@ -1618,6 +1624,18 @@ class BookingApplicationService
         $projectDealerMainParty = DetailAccount::where('id', $data['project_dealer_id'] ?? null)->value('party_id');
         $receivableDealerMainParty = DetailAccount::where('id', $data['receivable_dealer_id'] ?? null)->value('party_id');
         $product = DetailAccount::where('project_id', $data['project_id'])->where('name_en', $productNameEN)->value('id');
+        $receivableDealerProjectId = ($data['commission'] ?? 0) > 0
+            ? $this->getCommissionAccountProjectId($data['receivable_dealer_id'] ?? null, $data['project_id'])
+            : $data['project_id'];
+        $receivableIncomeProjectId = ($data['commission'] ?? 0) > 0
+            ? $this->getCommissionAccountProjectId($data['receivable_income_account_id'] ?? null, $data['project_id'])
+            : $data['project_id'];
+        $expenseProjectId = ($data['burj_commission'] ?? 0) > 0
+            ? $this->getCommissionAccountProjectId($data['exp_account_id'] ?? null, $data['project_id'])
+            : $data['project_id'];
+        $dealerProjectId = ($data['burj_commission'] ?? 0) > 0
+            ? $this->getCommissionAccountProjectId($data['dealer_id'] ?? null, $data['project_id'])
+            : $data['project_id'];
 
         $bookingData = [
             'form_no'          => $data['form_no'],
@@ -1754,7 +1772,7 @@ class BookingApplicationService
 
         $receivableCommissionCreditData = [
             'date' => $data['date'],
-            'project_id' => $data['project_id'],
+            'project_id' => $receivableIncomeProjectId,
             'invoice_id' => $id,
             'party_id' =>  null,
             'detail_account_id' => $data['receivable_income_account_id'] ?? null,
@@ -1769,7 +1787,7 @@ class BookingApplicationService
 
         $receivableGeneralJournalsCommissionCreditData = [
             'date' => $data['date'],
-            'project_id' => $data['project_id'],
+            'project_id' => $receivableIncomeProjectId,
             'invoice_id' => $id,
             'party_id' =>  null,
             'detail_account_id' => $data['receivable_income_account_id'] ?? null,
@@ -1784,7 +1802,7 @@ class BookingApplicationService
 
         $receivableCommissionDebitData = [
             'date' => $data['date'],
-            'project_id' => $data['project_id'],
+            'project_id' => $receivableDealerProjectId,
             'invoice_id' => $id,
             'party_id' => $receivableDealerMainParty ?? null,
             'detail_account_id' => $data['receivable_dealer_id'] ?? null,
@@ -1799,7 +1817,7 @@ class BookingApplicationService
 
         $receivableGeneralJournalsCommissionDebitData = [
             'date' => $data['date'],
-            'project_id' => $data['project_id'],
+            'project_id' => $receivableDealerProjectId,
             'invoice_id' => $id,
             'party_id' => $receivableDealerMainParty ?? null,
             'detail_account_id' => $data['receivable_dealer_id'] ?? null,
@@ -1814,7 +1832,7 @@ class BookingApplicationService
 
         $burjCommissionCreditData = [
             'date' => $data['date'],
-            'project_id' => $data['project_id'],
+            'project_id' => $dealerProjectId,
             'invoice_id' => $id,
             'party_id' => $dealerMainParty ?? null,
             'detail_account_id' => $data['dealer_id'],
@@ -1829,7 +1847,7 @@ class BookingApplicationService
 
         $burjCommissionDebitData = [
             'date' => $data['date'],
-            'project_id' => $data['project_id'],
+            'project_id' => $expenseProjectId,
             'invoice_id' => $id,
             'party_id' => null,
             'detail_account_id' => $data['exp_account_id'] ?? null,
@@ -2360,5 +2378,16 @@ class BookingApplicationService
             'nominees' => $nominees,
             'schedules' => $schedules,
         ];
+    }
+
+    private function getCommissionAccountProjectId($accountId, $fallbackProjectId)
+    {
+        if (!$accountId) {
+            return $fallbackProjectId;
+        }
+
+        $account = DetailAccount::with('subSubSubHead:id,project_id')->find($accountId);
+
+        return $account?->subSubSubHead?->project_id ?? $fallbackProjectId;
     }
 }

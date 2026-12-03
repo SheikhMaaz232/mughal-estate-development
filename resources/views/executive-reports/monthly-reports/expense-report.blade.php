@@ -159,6 +159,7 @@
                 </thead>
                 <tbody>
                     @foreach ($monthReport['entries'] as $entry)
+                            {{-- {{dd($entry)}} --}}
                         <tr>
                             <td class="date-cell">
                                 {{ $entry->date->locale(app()->getLocale())->translatedFormat('d F Y') }}
