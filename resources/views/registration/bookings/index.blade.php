@@ -388,7 +388,7 @@
                 @endcan
 
                 {{-- Cancel Confirmation Modal --}}
-                @can('booking.cancel')
+                @can('booking-returns.create')
                     <div class="modal fade" id="confirmCancelModal" tabindex="-1" aria-labelledby="confirmCancelModalLabel"
                         aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">

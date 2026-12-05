@@ -103,6 +103,7 @@ return [
     'monthly-reports' => 'Monthly Reports',
     'monthly-receiving-report' => 'Monthly Receiving Report',
     'monthly-expense-report' => 'Monthly Expense Report',
+    'monthly-payable-report' => 'Monthly Payable Payment Report',
     'notebooks' => 'Notebooks',
     'approvals' => 'Approvals',
     'brv_approval' => 'BRV Approval',
