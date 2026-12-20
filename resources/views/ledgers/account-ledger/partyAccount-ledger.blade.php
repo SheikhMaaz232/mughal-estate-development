@@ -640,6 +640,10 @@
                             if (row.dataset.isOpening === 'true') {
                                 openingBalance = parseFloat(row.dataset.originalBalance || 0);
                                 balance = openingBalance;
+                                row.cells[5].textContent = balance.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                });
                                 return;
                             }
 
@@ -651,6 +655,10 @@
                             ledgerCredit += credit;
 
                             balance += debit - credit;
+                            row.cells[5].textContent = balance.toLocaleString('en-US', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            });
                         });
 
                         const closingCell = table.querySelector('.ledger-closing');
