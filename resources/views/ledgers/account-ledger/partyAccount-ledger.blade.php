@@ -133,7 +133,7 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 3mm 7mm 12mm;
+                margin: 5mm 7mm 12mm;
             }
 
             /* Hide unnecessary elements */
@@ -201,6 +201,11 @@
             #ledgerPrintArea table[data-ledger-table] {
                 table-layout: fixed !important;
                 font-size: 9.5px !important;
+            }
+
+            #ledgerPrintArea table[data-ledger-table] thead,
+            #ledgerPrintArea table[data-ledger-table] thead th {
+                border-top: 1.5px solid #000 !important;
             }
 
             th,
