@@ -133,7 +133,7 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 3mm 7mm 6mm;
+                margin: 3mm 7mm 12mm;
             }
 
             /* Hide unnecessary elements */
@@ -226,7 +226,8 @@
             tr,
             th,
             td {
-                page-break-inside: avoid;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
 
             #ledgerPrintArea,
