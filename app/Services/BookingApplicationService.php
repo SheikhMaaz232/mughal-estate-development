@@ -52,41 +52,43 @@ class BookingApplicationService
         $partyNameUR = Party::where('id', $booking->party_id)->value('name_ur');
         $product = DetailAccount::where('project_id', $booking->project_id)->where('name_en', $productNameEN)->value('id');
 
-        $creditData = [
-            'date' => $booking->date,
-            'project_id' => $booking->project_id,
-            'invoice_id' => $booking->id,
-            'party_id' => null,
-            'detail_account_id' => $product,
-            'is_fee_entry' => 0,
-            'transaction_type' => null,
-            'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => 0,
-            'credit' => $booking->total_amount,
-        ];
+        if ($booking->total_amount > 0) {
+            $creditData = [
+                'date' => $booking->date,
+                'project_id' => $booking->project_id,
+                'invoice_id' => $booking->id,
+                'party_id' => null,
+                'detail_account_id' => $product,
+                'is_fee_entry' => 0,
+                'transaction_type' => null,
+                'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => 0,
+                'credit' => $booking->total_amount,
+            ];
 
-        if (!empty($creditData)) {
-            AccountLedger::create($creditData);
-        }
+            if (!empty($creditData)) {
+                AccountLedger::create($creditData);
+            }
 
-        $generalJournalCreditData = [
-            'date' => $booking->date,
-            'project_id' => $booking->project_id,
-            'invoice_id' => $booking->id,
-            'party_id' => null,
-            'detail_account_id' => $product,
-            'is_fee_entry' => 0,
-            'transaction_type' => null,
-            'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => 0,
-            'credit' => $booking->total_amount,
-        ];
-        if (!empty($generalJournalCreditData)) {
-            GeneralJournal::create($generalJournalCreditData);
+            $generalJournalCreditData = [
+                'date' => $booking->date,
+                'project_id' => $booking->project_id,
+                'invoice_id' => $booking->id,
+                'party_id' => null,
+                'detail_account_id' => $product,
+                'is_fee_entry' => 0,
+                'transaction_type' => null,
+                'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => 0,
+                'credit' => $booking->total_amount,
+            ];
+            if (!empty($generalJournalCreditData)) {
+                GeneralJournal::create($generalJournalCreditData);
+            }
         }
 
         if ($bookingPayment && $bookingPayment->isNotEmpty()) {
@@ -117,23 +119,23 @@ class BookingApplicationService
             }
         }
 
-        $stockLedgerData = [
+        // $stockLedgerData = [
 
-            'date' => $booking->date,
-            'project_id' => $booking->project_id,
-            'product_id' => $booking->product_id,
-            'invoice_id' => $booking->id,
-            'party_title_en' => $partyNameEN,
-            'party_title_ur' => $partyNameUR,
-            'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'stock_in_quantity' => 0,
-            'stock_out_quantity' => 1,
-        ];
-        if (!empty($stockLedgerData)) {
-            StockLedger::create($stockLedgerData);
-        }
+        //     'date' => $booking->date,
+        //     'project_id' => $booking->project_id,
+        //     'product_id' => $booking->product_id,
+        //     'invoice_id' => $booking->id,
+        //     'party_title_en' => $partyNameEN,
+        //     'party_title_ur' => $partyNameUR,
+        //     'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
+        //     'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
+        //     'document_number' => 'B-A' . '-' . $booking->id,
+        //     'stock_in_quantity' => 0,
+        //     'stock_out_quantity' => 1,
+        // ];
+        // if (!empty($stockLedgerData)) {
+        //     StockLedger::create($stockLedgerData);
+        // }
 
         if ($booking->commission > 0) {
             $receivableDealerProjectId = $this->getCommissionAccountProjectId($booking->receivable_dealer_id, $booking->project_id);
@@ -267,7 +269,6 @@ class BookingApplicationService
             if (!empty($generalJournalsReceivableCommissionDebitData)) {
                 GeneralJournal::create($generalJournalsReceivableCommissionDebitData);
             }
-
         }
 
         if ($booking->burj_commission > 0) {
@@ -682,172 +683,174 @@ class BookingApplicationService
         $partyNameUR = Party::where('id', $booking->party_id)->value('name_ur');
         $product = DetailAccount::where('project_id', $booking->project_id)->where('name_en', $productNameEN)->value('id');
 
-        $debitData = [
-            'date' => $booking->date,
-            'project_id' => $previousBooking->project_id,
-            'invoice_id' => $booking->id,
-            'is_fee_entry' => 0,
-            'transaction_type' => 'transfer_charges',
-            'party_id' => $previousBooking->party_id,
-            'detail_account_id' => $previousBooking->detail_account_id,
-            'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => $booking->transfer_charges,
-            'credit' => 0,
-        ];
+        if ($booking->transfer_charges > 0) {
+            $debitData = [
+                'date' => $booking->date,
+                'project_id' => $previousBooking->project_id,
+                'invoice_id' => $booking->id,
+                'is_fee_entry' => 0,
+                'transaction_type' => 'transfer_charges',
+                'party_id' => $previousBooking->party_id,
+                'detail_account_id' => $previousBooking->detail_account_id,
+                'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => $booking->transfer_charges,
+                'credit' => 0,
+            ];
 
-        if (!empty($debitData)) {
-            AccountLedger::create($debitData);
+            if (!empty($debitData)) {
+                AccountLedger::create($debitData);
+            }
+
+            $generalJournalDebitData = [
+                'date' => $booking->date,
+                'project_id' => $previousBooking->project_id,
+                'invoice_id' => $booking->id,
+                'is_fee_entry' => 0,
+                'transaction_type' => 'transfer_charges',
+                'party_id' => $previousBooking->party_id,
+                'detail_account_id' => $previousBooking->detail_account_id,
+                'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => $booking->transfer_charges,
+                'credit' => 0,
+            ];
+            if (!empty($generalJournalDebitData)) {
+                GeneralJournal::create($generalJournalDebitData);
+            }
+
+            $creditData = [
+                'date' => $booking->date,
+                'project_id' => $previousBooking->project_id,
+                'invoice_id' => $booking->id,
+                'is_fee_entry' => 0,
+                'transaction_type' => null,
+                'party_id' => null,
+                'detail_account_id' => $product,
+                'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => 0,
+                'credit' => $booking->transfer_charges,
+            ];
+
+            if (!empty($creditData)) {
+                AccountLedger::create($creditData);
+            }
+
+            $generalJournalCreditData = [
+                'date' => $booking->date,
+                'project_id' => $previousBooking->project_id,
+                'invoice_id' => $booking->id,
+                'is_fee_entry' => 0,
+                'transaction_type' => null,
+                'party_id' => null,
+                'detail_account_id' => $product,
+                'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => 0,
+                'credit' => $booking->transfer_charges,
+            ];
+            if (!empty($generalJournalCreditData)) {
+                GeneralJournal::create($generalJournalCreditData);
+            }
+
+
+            $debitChargesData = [
+                'date' => $booking->date,
+                'project_id' => $booking->project_id,
+                'invoice_id' => $booking->id,
+                'is_fee_entry' => 0,
+                'transaction_type' => null,
+                'party_id' => null,
+                'detail_account_id' => $booking->transfer_charges_account_id,
+                'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => $booking->transfer_charges,
+                'credit' => 0,
+            ];
+
+            if (!empty($debitChargesData)) {
+                AccountLedger::create($debitChargesData);
+            }
+
+            $generalJournalChargesDebitData = [
+                'date' => $booking->date,
+                'project_id' => $booking->project_id,
+                'invoice_id' => $booking->id,
+                'is_fee_entry' => 0,
+                'transaction_type' => null,
+                'party_id' => null,
+                'detail_account_id' => $booking->transfer_charges_account_id,
+                'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => $booking->transfer_charges,
+                'credit' => 0,
+            ];
+            if (!empty($generalJournalChargesDebitData)) {
+                GeneralJournal::create($generalJournalChargesDebitData);
+            }
+
+            $creditChargesData = [
+                'date' => $booking->date,
+                'project_id' => $previousBooking->project_id,
+                'invoice_id' => $booking->id,
+                'is_fee_entry' => 0,
+                'transaction_type' => 'transfer_charges',
+                'party_id' => $previousBooking->party_id,
+                'detail_account_id' => $previousBooking->detail_account_id,
+                'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => 0,
+                'credit' => $booking->transfer_charges,
+            ];
+
+            if (!empty($creditChargesData)) {
+                AccountLedger::create($creditChargesData);
+            }
+
+            $generalJournalChargesCreditData = [
+                'date' => $booking->date,
+                'project_id' => $previousBooking->project_id,
+                'invoice_id' => $booking->id,
+                'is_fee_entry' => 0,
+                'transaction_type' => 'transfer_charges',
+                'party_id' => $previousBooking->party_id,
+                'detail_account_id' => $previousBooking->detail_account_id,
+                'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
+                'document_number' => 'B-A' . '-' . $booking->id,
+                'debit' => 0,
+                'credit' => $booking->transfer_charges,
+            ];
+            if (!empty($generalJournalChargesCreditData)) {
+                GeneralJournal::create($generalJournalChargesCreditData);
+            }
         }
 
-        $generalJournalDebitData = [
-            'date' => $booking->date,
-            'project_id' => $previousBooking->project_id,
-            'invoice_id' => $booking->id,
-            'is_fee_entry' => 0,
-            'transaction_type' => 'transfer_charges',
-            'party_id' => $previousBooking->party_id,
-            'detail_account_id' => $previousBooking->detail_account_id,
-            'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => $booking->transfer_charges,
-            'credit' => 0,
-        ];
-        if (!empty($generalJournalDebitData)) {
-            GeneralJournal::create($generalJournalDebitData);
-        }
+        // $stockLedgerInData = [
 
-        $creditData = [
-            'date' => $booking->date,
-            'project_id' => $previousBooking->project_id,
-            'invoice_id' => $booking->id,
-            'is_fee_entry' => 0,
-            'transaction_type' => null,
-            'party_id' => null,
-            'detail_account_id' => $product,
-            'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => 0,
-            'credit' => $booking->transfer_charges,
-        ];
-
-        if (!empty($creditData)) {
-            AccountLedger::create($creditData);
-        }
-
-        $generalJournalCreditData = [
-            'date' => $booking->date,
-            'project_id' => $previousBooking->project_id,
-            'invoice_id' => $booking->id,
-            'is_fee_entry' => 0,
-            'transaction_type' => null,
-            'party_id' => null,
-            'detail_account_id' => $product,
-            'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => 0,
-            'credit' => $booking->transfer_charges,
-        ];
-        if (!empty($generalJournalCreditData)) {
-            GeneralJournal::create($generalJournalCreditData);
-        }
-
-
-        $debitChargesData = [
-            'date' => $booking->date,
-            'project_id' => $booking->project_id,
-            'invoice_id' => $booking->id,
-            'is_fee_entry' => 0,
-            'transaction_type' => null,
-            'party_id' => null,
-            'detail_account_id' => $booking->transfer_charges_account_id,
-            'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => $booking->transfer_charges,
-            'credit' => 0,
-        ];
-
-        if (!empty($debitChargesData)) {
-            AccountLedger::create($debitChargesData);
-        }
-
-        $generalJournalChargesDebitData = [
-            'date' => $booking->date,
-            'project_id' => $booking->project_id,
-            'invoice_id' => $booking->id,
-            'is_fee_entry' => 0,
-            'transaction_type' => null,
-            'party_id' => null,
-            'detail_account_id' => $booking->transfer_charges_account_id,
-            'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => $booking->transfer_charges,
-            'credit' => 0,
-        ];
-        if (!empty($generalJournalChargesDebitData)) {
-            GeneralJournal::create($generalJournalChargesDebitData);
-        }
-
-        $creditChargesData = [
-            'date' => $booking->date,
-            'project_id' => $previousBooking->project_id,
-            'invoice_id' => $booking->id,
-            'is_fee_entry' => 0,
-            'transaction_type' => 'transfer_charges',
-            'party_id' => $previousBooking->party_id,
-            'detail_account_id' => $previousBooking->detail_account_id,
-            'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => 0,
-            'credit' => $booking->transfer_charges,
-        ];
-
-        if (!empty($creditChargesData)) {
-            AccountLedger::create($creditChargesData);
-        }
-
-        $generalJournalChargesCreditData = [
-            'date' => $booking->date,
-            'project_id' => $previousBooking->project_id,
-            'invoice_id' => $booking->id,
-            'is_fee_entry' => 0,
-            'transaction_type' => 'transfer_charges',
-            'party_id' => $previousBooking->party_id,
-            'detail_account_id' => $previousBooking->detail_account_id,
-            'description_en' => "Transfer charges of {$productNameEN} in {$projectNameEN} for {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کے لیے {$projectNameUR} میں {$productNameUR} کی منتقلی کے چارجز",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'debit' => 0,
-            'credit' => $booking->transfer_charges,
-        ];
-        if (!empty($generalJournalChargesCreditData)) {
-            GeneralJournal::create($generalJournalChargesCreditData);
-        }
-
-        $stockLedgerInData = [
-
-            'date' => $booking->date,
-            'project_id' => $previousBooking->project_id,
-            'product_id' => $previousBooking->product_id,
-            'invoice_id' => $booking->id,
-            'party_title_en' => $partyNameEN,
-            'party_title_ur' => $partyNameUR,
-            'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'stock_in_quantity' => 1,
-            'stock_out_quantity' => 0,
-        ];
-        if (!empty($stockLedgerInData)) {
-            StockLedger::create($stockLedgerInData);
-        }
+        //     'date' => $booking->date,
+        //     'project_id' => $previousBooking->project_id,
+        //     'product_id' => $previousBooking->product_id,
+        //     'invoice_id' => $booking->id,
+        //     'party_title_en' => $partyNameEN,
+        //     'party_title_ur' => $partyNameUR,
+        //     'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
+        //     'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
+        //     'document_number' => 'B-A' . '-' . $booking->id,
+        //     'stock_in_quantity' => 1,
+        //     'stock_out_quantity' => 0,
+        // ];
+        // if (!empty($stockLedgerInData)) {
+        //     StockLedger::create($stockLedgerInData);
+        // }
 
         $transferDebitData = [
             'date' => $booking->date,
@@ -887,23 +890,23 @@ class BookingApplicationService
             AccountLedger::create($transferCreditData);
         }
 
-        $stockLedgerOutData = [
+        // $stockLedgerOutData = [
 
-            'date' => $booking->date,
-            'project_id' => $booking->project_id,
-            'product_id' => $booking->product_id,
-            'invoice_id' => $booking->id,
-            'party_title_en' => $partyNameEN,
-            'party_title_ur' => $partyNameUR,
-            'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
-            'document_number' => 'B-A' . '-' . $booking->id,
-            'stock_in_quantity' => 0,
-            'stock_out_quantity' => 1,
-        ];
-        if (!empty($stockLedgerOutData)) {
-            StockLedger::create($stockLedgerOutData);
-        }
+        //     'date' => $booking->date,
+        //     'project_id' => $booking->project_id,
+        //     'product_id' => $booking->product_id,
+        //     'invoice_id' => $booking->id,
+        //     'party_title_en' => $partyNameEN,
+        //     'party_title_ur' => $partyNameUR,
+        //     'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
+        //     'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
+        //     'document_number' => 'B-A' . '-' . $booking->id,
+        //     'stock_in_quantity' => 0,
+        //     'stock_out_quantity' => 1,
+        // ];
+        // if (!empty($stockLedgerOutData)) {
+        //     StockLedger::create($stockLedgerOutData);
+        // }
 
 
 
@@ -1680,232 +1683,240 @@ class BookingApplicationService
             'sevenE_chalan_receivable_account' => $data['sevenE_chalan_receivable_account'] ?? null,
         ];
 
-        $creditData = [
-            'date' => $data['date'],
-            'project_id' => $data['project_id'],
-            'invoice_id' => $id,
-            'party_id' => null,
-            'detail_account_id' => $product,
-            'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => 0,
-            'credit' => $data['total_amount'],
-        ];
+        if ($data['total_amount'] > 0) {
+            $creditData = [
+                'date' => $data['date'],
+                'project_id' => $data['project_id'],
+                'invoice_id' => $id,
+                'party_id' => null,
+                'detail_account_id' => $product,
+                'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => 0,
+                'credit' => $data['total_amount'],
+            ];
 
-        $generalJournalCreditData = [
-            'date' => $data['date'],
-            'project_id' => $data['project_id'],
-            'invoice_id' => $id,
-            'party_id' => null,
-            'detail_account_id' => $product,
-            'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => 0,
-            'credit' => $data['total_amount'],
-        ];
+            $generalJournalCreditData = [
+                'date' => $data['date'],
+                'project_id' => $data['project_id'],
+                'invoice_id' => $id,
+                'party_id' => null,
+                'detail_account_id' => $product,
+                'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
+                'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => 0,
+                'credit' => $data['total_amount'],
+            ];
+        }
+        if ($data['commission'] > 0) {
+            $commissionCreditData = [
+                'date' => $data['date'],
+                'project_id' => $data['project_id'],
+                'invoice_id' => $id,
+                'party_id' => $projectDealerMainParty ?? null,
+                'detail_account_id' => $data['project_dealer_id'] ?? null,
+                'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => 0,
+                'credit' => $data['commission'],
+            ];
 
-        $commissionCreditData = [
-            'date' => $data['date'],
-            'project_id' => $data['project_id'],
-            'invoice_id' => $id,
-            'party_id' => $projectDealerMainParty ?? null,
-            'detail_account_id' => $data['project_dealer_id'] ?? null,
-            'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => 0,
-            'credit' => $data['commission'],
-        ];
+            $generalJournalsCommissionCreditData = [
+                'date' => $data['date'],
+                'project_id' => $data['project_id'],
+                'invoice_id' => $id,
+                'party_id' => $projectDealerMainParty ?? null,
+                'detail_account_id' => $data['project_dealer_id'] ?? null,
+                'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => 0,
+                'credit' => $data['commission'],
+            ];
 
-        $generalJournalsCommissionCreditData = [
-            'date' => $data['date'],
-            'project_id' => $data['project_id'],
-            'invoice_id' => $id,
-            'party_id' => $projectDealerMainParty ?? null,
-            'detail_account_id' => $data['project_dealer_id'] ?? null,
-            'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => 0,
-            'credit' => $data['commission'],
-        ];
+            $commissionDebitData = [
+                'date' => $data['date'],
+                'project_id' => $data['project_id'],
+                'invoice_id' => $id,
+                'party_id' =>  null,
+                'detail_account_id' => $data['project_exp_account_id'] ?? null,
+                'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => $data['commission'],
+                'credit' => 0,
+            ];
 
-        $commissionDebitData = [
-            'date' => $data['date'],
-            'project_id' => $data['project_id'],
-            'invoice_id' => $id,
-            'party_id' =>  null,
-            'detail_account_id' => $data['project_exp_account_id'] ?? null,
-            'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => $data['commission'],
-            'credit' => 0,
-        ];
+            $generalJournalsCommissionDebitData = [
+                'date' => $data['date'],
+                'project_id' => $data['project_id'],
+                'invoice_id' => $id,
+                'party_id' => null,
+                'detail_account_id' => $data['project_exp_account_id'] ?? null,
+                'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => $data['commission'],
+                'credit' => 0,
+            ];
 
-        $generalJournalsCommissionDebitData = [
-            'date' => $data['date'],
-            'project_id' => $data['project_id'],
-            'invoice_id' => $id,
-            'party_id' => null,
-            'detail_account_id' => $data['project_exp_account_id'] ?? null,
-            'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => $data['commission'],
-            'credit' => 0,
-        ];
+            $receivableCommissionCreditData = [
+                'date' => $data['date'],
+                'project_id' => $receivableIncomeProjectId,
+                'invoice_id' => $id,
+                'party_id' =>  null,
+                'detail_account_id' => $data['receivable_income_account_id'] ?? null,
+                'description_en' => 'Commission Received On Sale Of' . $productNameEN . 'of' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن وصولی',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => 0,
+                'credit' => $data['commission'],
+            ];
 
-        $receivableCommissionCreditData = [
-            'date' => $data['date'],
-            'project_id' => $receivableIncomeProjectId,
-            'invoice_id' => $id,
-            'party_id' =>  null,
-            'detail_account_id' => $data['receivable_income_account_id'] ?? null,
-            'description_en' => 'Commission Received On Sale Of' . $productNameEN . 'of' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن وصولی',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => 0,
-            'credit' => $data['commission'],
-        ];
+            $receivableGeneralJournalsCommissionCreditData = [
+                'date' => $data['date'],
+                'project_id' => $receivableIncomeProjectId,
+                'invoice_id' => $id,
+                'party_id' =>  null,
+                'detail_account_id' => $data['receivable_income_account_id'] ?? null,
+                'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => 0,
+                'credit' => $data['commission'],
+            ];
 
-        $receivableGeneralJournalsCommissionCreditData = [
-            'date' => $data['date'],
-            'project_id' => $receivableIncomeProjectId,
-            'invoice_id' => $id,
-            'party_id' =>  null,
-            'detail_account_id' => $data['receivable_income_account_id'] ?? null,
-            'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => 0,
-            'credit' => $data['commission'],
-        ];
+            $receivableCommissionDebitData = [
+                'date' => $data['date'],
+                'project_id' => $receivableDealerProjectId,
+                'invoice_id' => $id,
+                'party_id' => $receivableDealerMainParty ?? null,
+                'detail_account_id' => $data['receivable_dealer_id'] ?? null,
+                'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => $data['commission'],
+                'credit' => 0,
+            ];
 
-        $receivableCommissionDebitData = [
-            'date' => $data['date'],
-            'project_id' => $receivableDealerProjectId,
-            'invoice_id' => $id,
-            'party_id' => $receivableDealerMainParty ?? null,
-            'detail_account_id' => $data['receivable_dealer_id'] ?? null,
-            'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => $data['commission'],
-            'credit' => 0,
-        ];
+            $receivableGeneralJournalsCommissionDebitData = [
+                'date' => $data['date'],
+                'project_id' => $receivableDealerProjectId,
+                'invoice_id' => $id,
+                'party_id' => $receivableDealerMainParty ?? null,
+                'detail_account_id' => $data['receivable_dealer_id'] ?? null,
+                'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => $data['commission'],
+                'credit' => 0,
+            ];
+        }
 
-        $receivableGeneralJournalsCommissionDebitData = [
-            'date' => $data['date'],
-            'project_id' => $receivableDealerProjectId,
-            'invoice_id' => $id,
-            'party_id' => $receivableDealerMainParty ?? null,
-            'detail_account_id' => $data['receivable_dealer_id'] ?? null,
-            'description_en' => 'Commission On Sale Of' . $productNameEN . 'of' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فروخت پر کمیشن',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => $data['commission'],
-            'credit' => 0,
-        ];
+        if ($data['burj_commission'] > 0) {
+            $burjCommissionCreditData = [
+                'date' => $data['date'],
+                'project_id' => $dealerProjectId,
+                'invoice_id' => $id,
+                'party_id' => $dealerMainParty ?? null,
+                'detail_account_id' => $data['dealer_id'],
+                'description_en' => 'Commission On Sale Of ' . $productNameEN . ' of ' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی کمیشن',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => 0,
+                'credit' => $data['burj_commission'] ?? 0,
+            ];
 
-        $burjCommissionCreditData = [
-            'date' => $data['date'],
-            'project_id' => $dealerProjectId,
-            'invoice_id' => $id,
-            'party_id' => $dealerMainParty ?? null,
-            'detail_account_id' => $data['dealer_id'],
-            'description_en' => 'Commission On Sale Of ' . $productNameEN . ' of ' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی کمیشن',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => 0,
-            'credit' => $data['burj_commission'] ?? 0,
-        ];
+            $burjCommissionDebitData = [
+                'date' => $data['date'],
+                'project_id' => $expenseProjectId,
+                'invoice_id' => $id,
+                'party_id' => null,
+                'detail_account_id' => $data['exp_account_id'] ?? null,
+                'description_en' => 'Commission On Sale Of ' . $productNameEN . ' of ' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی کمیشن',
+                'document_number' => 'B-A' . '-' . $id,
+                'transaction_type' => null,
+                'is_fee_entry' => 0,
+                'debit' => $data['burj_commission'] ?? 0,
+                'credit' => 0,
+            ];
 
-        $burjCommissionDebitData = [
-            'date' => $data['date'],
-            'project_id' => $expenseProjectId,
-            'invoice_id' => $id,
-            'party_id' => null,
-            'detail_account_id' => $data['exp_account_id'] ?? null,
-            'description_en' => 'Commission On Sale Of ' . $productNameEN . ' of ' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی کمیشن',
-            'document_number' => 'B-A' . '-' . $id,
-            'transaction_type' => null,
-            'is_fee_entry' => 0,
-            'debit' => $data['burj_commission'] ?? 0,
-            'credit' => 0,
-        ];
+            $generalJournalsBurjCommissionCreditData = $burjCommissionCreditData;
+            $generalJournalsBurjCommissionDebitData = $burjCommissionDebitData;
+        }
 
-        $generalJournalsBurjCommissionCreditData = $burjCommissionCreditData;
-        $generalJournalsBurjCommissionDebitData = $burjCommissionDebitData;
+        if ($data['discount_amount'] > 0) {
+            $discountCreditData = [
+                'date' => $data['date'],
+                'project_id' => $data['project_id'],
+                'invoice_id' => $id,
+                'party_id' => $data['party_id'] ?? null,
+                'detail_account_id' => $data['detail_account_id'] ?? null,
+                'description_en' => 'Discount On feeses Of' . $productNameEN . 'of' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فیسس پر ڈسکاؤنٹ',
+                'document_number' => 'B-A' . '-' . $id,
+                'debit' => 0,
+                'credit' => $data['discount_amount'],
+                'is_fee_entry' => 0,
+                'transaction_type' => 'feeses_discount',
+            ];
 
-        $discountCreditData = [
-            'date' => $data['date'],
-            'project_id' => $data['project_id'],
-            'invoice_id' => $id,
-            'party_id' => $data['party_id'] ?? null,
-            'detail_account_id' => $data['detail_account_id'] ?? null,
-            'description_en' => 'Discount On feeses Of' . $productNameEN . 'of' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فیسس پر ڈسکاؤنٹ',
-            'document_number' => 'B-A' . '-' . $id,
-            'debit' => 0,
-            'credit' => $data['discount_amount'],
-            'is_fee_entry' => 0,
-            'transaction_type' => 'feeses_discount',
-        ];
 
-        $discountDebitData = [
-            'date' => $data['date'],
-            'project_id' => $data['project_id'],
-            'invoice_id' => $id,
-            'party_id' => null,
-            'detail_account_id' => $data['expense_account_id'] ?? null,
-            'description_en' => 'Discount On feeses Of ' . $productNameEN . ' of ' . $projectNameEN,
-            'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فیسس پر ڈسکاؤنٹ',
-            'document_number' => 'B-A' . '-' . $id,
-            'debit' => $data['discount_amount'],
-            'credit' => 0,
-            'is_fee_entry' => 0,
-            'transaction_type' => null,
-        ];
+            $discountDebitData = [
+                'date' => $data['date'],
+                'project_id' => $data['project_id'],
+                'invoice_id' => $id,
+                'party_id' => null,
+                'detail_account_id' => $data['expense_account_id'] ?? null,
+                'description_en' => 'Discount On feeses Of ' . $productNameEN . ' of ' . $projectNameEN,
+                'description_ur' => $projectNameUR . ' کے ' . $productNameUR . ' کی فیسس پر ڈسکاؤنٹ',
+                'document_number' => 'B-A' . '-' . $id,
+                'debit' => $data['discount_amount'],
+                'credit' => 0,
+                'is_fee_entry' => 0,
+                'transaction_type' => null,
+            ];
+        }
 
-        $stockLedgerData = [
-            'date' => $data['date'],
-            'project_id' => $data['project_id'],
-            'product_id' => $data['product_id'],
-            'invoice_id' => $id,
-            'party_title_en' => $partyNameEN,
-            'party_title_ur' => $partyNameUR,
-            'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
-            'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
-            'document_number' => 'B-A' . '-' . $id,
-            'stock_in_quantity' => 0,
-            'stock_out_quantity' => 1,
-        ];
+        // $stockLedgerData = [
+        //     'date' => $data['date'],
+        //     'project_id' => $data['project_id'],
+        //     'product_id' => $data['product_id'],
+        //     'invoice_id' => $id,
+        //     'party_title_en' => $partyNameEN,
+        //     'party_title_ur' => $partyNameUR,
+        //     'description_en' => "Sale of {$productNameEN} in {$projectNameEN} to {$partyNameEN}",
+        //     'description_ur' => "{$partyNameUR} کو {$projectNameUR} کے {$productNameUR} کی فروخت",
+        //     'document_number' => 'B-A' . '-' . $id,
+        //     'stock_in_quantity' => 0,
+        //     'stock_out_quantity' => 1,
+        // ];
 
         // Possession Fees
         if ($data['possession_fees'] > 0) {
@@ -2275,26 +2286,26 @@ class BookingApplicationService
         return [
             'booking'  => $bookingData,
             'nominees' => $nominees,
-            'stockLedgerData' => $stockLedgerData,
-            'creditData' => $creditData,
-            'debitData' => $debitData,
-            'schedules' => $schedules,
-            'receivableCommissionCreditData' => $receivableCommissionCreditData,
-            'receivableCommissionDebitData' => $receivableCommissionDebitData,
-            'receivableGeneralJournalsCommissionCreditData' => $receivableGeneralJournalsCommissionCreditData,
-            'receivableGeneralJournalsCommissionDebitData' => $receivableGeneralJournalsCommissionDebitData,
-            'burjCommissionCreditData' => $burjCommissionCreditData,
-            'burjCommissionDebitData' => $burjCommissionDebitData,
-            'commissionCreditData' => $commissionCreditData,
-            'commissionDebitData' => $commissionDebitData,
+            // 'stockLedgerData' => $stockLedgerData,
+            'creditData' => $creditData ?? null,
+            'debitData' => $debitData ?? null,
+            'schedules' => $schedules ?? null,
+            'receivableCommissionCreditData' => $receivableCommissionCreditData ?? null,
+            'receivableCommissionDebitData' => $receivableCommissionDebitData ?? null,
+            'receivableGeneralJournalsCommissionCreditData' => $receivableGeneralJournalsCommissionCreditData ?? null,
+            'receivableGeneralJournalsCommissionDebitData' => $receivableGeneralJournalsCommissionDebitData ?? null,
+            'burjCommissionCreditData' => $burjCommissionCreditData ?? null,
+            'burjCommissionDebitData' => $burjCommissionDebitData ?? null,
+            'commissionCreditData' => $commissionCreditData ?? null,
+            'commissionDebitData' => $commissionDebitData ?? null,
             'discountDebitData' => $discountDebitData ?? null,
             'discountCreditData' => $discountCreditData ?? null,
-            'generalJournalCreditData' => $generalJournalCreditData,
-            'generalJournalsCommissionCreditData' => $generalJournalsCommissionCreditData,
-            'generalJournalsCommissionDebitData' => $generalJournalsCommissionDebitData,
-            'generalJournalsBurjCommissionCreditData' => $generalJournalsBurjCommissionCreditData,
-            'generalJournalsBurjCommissionDebitData' => $generalJournalsBurjCommissionDebitData,
-            'generalJournalDebitData' => $generalJournalDebitData,
+            'generalJournalCreditData' => $generalJournalCreditData ?? null,
+            'generalJournalsCommissionCreditData' => $generalJournalsCommissionCreditData ?? null,
+            'generalJournalsCommissionDebitData' => $generalJournalsCommissionDebitData ?? null,
+            'generalJournalsBurjCommissionCreditData' => $generalJournalsBurjCommissionCreditData ?? null,
+            'generalJournalsBurjCommissionDebitData' => $generalJournalsBurjCommissionDebitData ?? null,
+            'generalJournalDebitData' => $generalJournalDebitData ?? null,
             // 'sevenEChalanEntries' => $sevenEChalanEntries ?? [],
             'gstEntries' => $gstEntries ?? [],
             'developmentChargesEntries' => $developmentChargesEntries ?? [],

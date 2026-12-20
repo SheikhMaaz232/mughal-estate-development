@@ -158,6 +158,7 @@ class LedgerController extends Controller
                     'credit' => 0,
                     'balance' => $openingBalance,
                     'is_fee_entry' => 0,
+                    'transaction_type' => null,
                     'is_opening_balance' => true,
                 ];
             }
@@ -174,6 +175,7 @@ class LedgerController extends Controller
                     'credit' => $entry->credit,
                     'balance' => $balance,
                     'is_fee_entry' => $entry->is_fee_entry,
+                    'transaction_type' => $entry->transaction_type,
                 ];
             }
 

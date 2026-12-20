@@ -75,7 +75,7 @@ class RegistryOrderService
                         'document_number' => 'R-L-' . $registryOrder->id,
                         'debit' => $registryFees,
                         'credit' => 0,
-                        'is_fee_entry' => 0,
+                        'is_fee_entry' => 1,
                         'transaction_type' => 'registry_fees',
 
                     ],
@@ -194,7 +194,7 @@ class RegistryOrderService
                         'document_number' => 'R-L-' . $registryOrder->id,
                         'debit' => $registryFees,
                         'credit' => 0,
-                        'is_fee_entry' => 0,
+                        'is_fee_entry' => 1,
                         'transaction_type' => 'registry_fees',
                     ],
 

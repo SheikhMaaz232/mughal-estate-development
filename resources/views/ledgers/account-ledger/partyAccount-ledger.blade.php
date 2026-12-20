@@ -5,6 +5,88 @@
         $isUrdu = App::getLocale() === 'ur';
     @endphp
     <style>
+        html {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        html::-webkit-scrollbar,
+        .ledger-view *::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ledger-view,
+        .ledger-view * {
+            cursor: default !important;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        #ledgerPrintArea {
+            font-size: 14px;
+        }
+
+        #ledgerPrintArea .card-body,
+        #ledgerPrintArea .card-footer {
+            padding: 0.65rem;
+        }
+
+        #ledgerPrintArea .table {
+            margin-bottom: 0;
+        }
+
+        #ledgerPrintArea table[data-ledger-table] {
+            width: 100%;
+            table-layout: fixed;
+            font-size: 14px;
+        }
+
+        #ledgerPrintArea table[data-ledger-table] th:nth-child(1),
+        #ledgerPrintArea table[data-ledger-table] td:nth-child(1) {
+            width: 10%;
+        }
+
+        #ledgerPrintArea table[data-ledger-table] th:nth-child(2),
+        #ledgerPrintArea table[data-ledger-table] td:nth-child(2) {
+            width: 15%;
+        }
+
+        #ledgerPrintArea table[data-ledger-table] th:nth-child(3),
+        #ledgerPrintArea table[data-ledger-table] td:nth-child(3) {
+            width: 39%;
+            overflow-wrap: anywhere;
+        }
+
+        #ledgerPrintArea table[data-ledger-table] th:nth-child(n+4),
+        #ledgerPrintArea table[data-ledger-table] td:nth-child(n+4) {
+            width: 12%;
+        }
+
+        #ledgerPrintArea .table th,
+        #ledgerPrintArea .table td {
+            padding: 0.28rem 0.4rem;
+            vertical-align: middle;
+            font-size: inherit;
+        }
+
+        #ledgerPrintArea h2 {
+            margin-bottom: 0.5rem;
+            font-size: 18px;
+        }
+
+        #ledgerPrintArea h5 {
+            margin-bottom: 0.4rem;
+            font-size: 15px;
+        }
+
+        #ledgerPrintArea .mb-4 {
+            margin-bottom: 0.65rem !important;
+        }
+
+        #ledgerPrintArea .mb-3 {
+            margin-bottom: 0.4rem !important;
+        }
+
         /* Fee entries styling */
         .fee-entry {
             background-color: #f8f9fa !important;
@@ -21,7 +103,7 @@
         }
 
         .fee-entry td {
-            font-size: 0.9rem;
+            font-size: inherit;
         }
 
         .ledger-section-title.ledger-balance-zero {
@@ -49,6 +131,10 @@
         }
 
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 3mm 7mm 6mm;
+            }
 
             /* Hide unnecessary elements */
             aside,
@@ -63,6 +149,7 @@
             body {
                 margin: 0 !important;
                 background: #fff !important;
+                font-size: 12px !important;
             }
 
             .content,
@@ -70,6 +157,15 @@
             .container-fluid {
                 width: 100% !important;
                 max-width: 100% !important;
+            }
+
+            .content {
+                margin-top: 0 !important;
+                padding-top: 0 !important;
+            }
+
+            #ledgerPrintArea {
+                margin-top: 0 !important;
             }
 
             /* Bootstrap grid fix */
@@ -102,9 +198,68 @@
                 border-collapse: collapse !important;
             }
 
+            #ledgerPrintArea table[data-ledger-table] {
+                table-layout: fixed !important;
+                font-size: 9.5px !important;
+            }
+
             th,
             td {
                 border: 1px solid #000 !important;
+                padding: 3px 5px !important;
+                font-size: inherit !important;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tfoot {
+                display: table-row-group;
+            }
+
+            #ledgerPrintArea table[data-ledger-table] tfoot tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            tr,
+            th,
+            td {
+                page-break-inside: avoid;
+            }
+
+            #ledgerPrintArea,
+            #ledgerPrintArea .card,
+            #ledgerPrintArea .card-body,
+            #ledgerPrintArea .card-footer {
+                width: 100% !important;
+                border: 0 !important;
+                box-shadow: none !important;
+            }
+
+            #ledgerPrintArea .party-info-section,
+            #ledgerPrintArea .card.mb-3 {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            #ledgerPrintArea .ledger-section-title {
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+
+            #ledgerPrintArea img {
+                width: 110px !important;
+                height: 110px !important;
+            }
+
+            #ledgerPrintArea h2 {
+                font-size: 15px !important;
+            }
+
+            #ledgerPrintArea h5 {
+                font-size: 11px !important;
             }
 
             /* Keep border for ledger tables */
@@ -138,7 +293,7 @@
         </div>
     </div>
 
-    <div class="content"
+    <div class="content ledger-view"
         @if ($isUrdu) dir="rtl" style="text-align:right; font-family:'Noto Nastaliq Urdu', serif;" @endif>
 
         {{-- ✅ Alerts --}}
@@ -242,7 +397,7 @@
                             </h5>
 
                             <div class="table-responsive">
-                                <table class="table table-bordered table-striped table-sm align-middle">
+                                <table class="table table-bordered table-striped table-sm align-middle" data-ledger-table>
                                     <thead class="table-light">
                                         <tr>
                                             <th>{{ __('messages.Date') }}</th>
@@ -263,6 +418,9 @@
                                                 data-is-fee="{{ $isFeeEntry ? 'true' : 'false' }}"> --}}
                                             <tr class="{{ $isFeeEntry ? 'fee-entry bg-light' : '' }}"
                                                 data-is-fee="{{ $isFeeEntry ? 'true' : 'false' }}"
+                                                data-is-opening="{{ !empty($entry['is_opening_balance']) ? 'true' : 'false' }}"
+                                                data-original-balance="{{ $entry['balance'] }}"
+                                                data-transaction-type="{{ $entry['transaction_type'] ?? '' }}"
                                                 data-debit="{{ $entry['debit'] }}" data-credit="{{ $entry['credit'] }}">
                                                 <td>{{ \Carbon\Carbon::parse($entry['date'])->format('d-m-Y') }}</td>
                                                 <td>{{ $entry['document_number'] }}</td>
@@ -369,6 +527,12 @@
                     window.print();
                 });
 
+            window.addEventListener('beforeprint', function() {
+                if (typeof window.recalculateLedgerTotals === 'function') {
+                    window.recalculateLedgerTotals();
+                }
+            });
+
             // Toggle fees button
             const toggleBtn = document.getElementById('toggleFeesBtn');
             let feesHidden = false;
@@ -385,30 +549,22 @@
             }
 
             if (toggleBtn) {
-                // Get all fee entries
-                function getAllFeeEntries() {
-                    const feeRows = document.querySelectorAll('tr[data-is-fee="true"]');
-                    console.log('Found fee entries:', feeRows.length);
-                    feeRows.forEach((row, index) => {
-                        console.log(`Fee entry ${index}:`, row.getAttribute('data-is-fee'), row.classList);
-                    });
-                    return feeRows;
+                function getLedgerEntries() {
+                    return document.querySelectorAll('#ledgerPrintArea tr[data-transaction-type]');
                 }
 
                 toggleBtn.addEventListener('click', function() {
                     feesHidden = !feesHidden;
-                    const feeEntries = getAllFeeEntries();
+                    const ledgerEntries = getLedgerEntries();
 
-                    console.log('Toggle clicked. Fees hidden:', feesHidden, 'Total fee entries:', feeEntries
-                        .length);
+                    ledgerEntries.forEach(entry => {
+                        const transactionType = (entry.dataset.transactionType || '').trim().toLowerCase();
+                        const shouldHide = transactionType !== '' && transactionType !== 'booking_payment';
 
-                    feeEntries.forEach(entry => {
                         if (feesHidden) {
-                            entry.classList.add('hidden');
-                            console.log('Hidden row:', entry);
+                            entry.classList.toggle('hidden', shouldHide);
                         } else {
                             entry.classList.remove('hidden');
-                            console.log('Showed row:', entry);
                         }
                     });
 
@@ -435,13 +591,11 @@
 
                 // Restore state from localStorage
                 const savedState = localStorage.getItem('ledger_fees_hidden');
-                console.log('Saved state from localStorage:', savedState);
                 if (savedState === 'true') {
-                    // Auto-hide fees if previously hidden
-                    const feeEntries = getAllFeeEntries();
-                    console.log('Restoring hidden state with', feeEntries.length, 'fee entries');
-                    feeEntries.forEach(entry => {
-                        entry.classList.add('hidden');
+                    getLedgerEntries().forEach(entry => {
+                        const transactionType = (entry.dataset.transactionType || '').trim().toLowerCase();
+                        const shouldHide = transactionType !== '' && transactionType !== 'booking_payment';
+                        entry.classList.toggle('hidden', shouldHide);
                     });
                     feesHidden = true;
                     toggleBtn.innerHTML =
@@ -453,14 +607,6 @@
                     recalculateTotals();
                 }
 
-                // Show total number of fee entries
-                const totalFees = getAllFeeEntries().length;
-                if (totalFees > 0) {
-                    console.log('✅ Ledger filter ready. Total fee entries:', totalFees);
-                } else {
-                    console.warn('⚠️ No fee entries found. Check if data-is-fee="true" is present on rows');
-                }
-
                 // Recalculate totals based on visible entries
 
 
@@ -470,20 +616,28 @@
                     let overallCredit = 0;
                     let overallBalance = 0;
 
-                    document.querySelectorAll('.table-responsive table').forEach((table, index) => {
+                    document.querySelectorAll('#ledgerPrintArea table[data-ledger-table]').forEach((table, ledgerIndex) => {
 
                         const rows = table.querySelectorAll('tbody tr');
 
                         let ledgerDebit = 0;
                         let ledgerCredit = 0;
+                        let openingBalance = 0;
                         let balance = 0;
+                        let hasLedgerRows = false;
 
                         rows.forEach(row => {
-
                             if (row.classList.contains('hidden')) {
                                 return;
                             }
 
+                            if (row.dataset.isOpening === 'true') {
+                                openingBalance = parseFloat(row.dataset.originalBalance || 0);
+                                balance = openingBalance;
+                                return;
+                            }
+
+                            hasLedgerRows = true;
                             const debit = parseFloat(row.dataset.debit || 0);
                             const credit = parseFloat(row.dataset.credit || 0);
 
@@ -496,11 +650,24 @@
                         const closingCell = table.querySelector('.ledger-closing');
 
                         if (closingCell) {
+                            if (!hasLedgerRows && openingBalance == 0) {
+                                balance = 0;
+                            }
+
                             closingCell.textContent =
                                 balance.toLocaleString('en-US', {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                 });
+
+                            closingCell.classList.remove('ledger-balance-zero', 'ledger-balance-nonzero');
+                            closingCell.classList.add(Math.abs(balance) < 0.005
+                                ? 'ledger-balance-zero'
+                                : 'ledger-balance-nonzero');
+                        }
+
+                        if (!table.querySelector('.ledger-closing')) {
+                            return;
                         }
 
                         overallDebit += ledgerDebit;
@@ -510,9 +677,9 @@
                         const summaryRows =
                             document.querySelectorAll('.card-footer tbody tr:not(.table-light)');
 
-                        if (summaryRows[index]) {
+                        if (summaryRows[ledgerIndex]) {
 
-                            const cells = summaryRows[index].querySelectorAll('td');
+                            const cells = summaryRows[ledgerIndex].querySelectorAll('td');
 
                             cells[1].textContent = ledgerDebit.toLocaleString('en-US', {
                                 minimumFractionDigits: 2,
@@ -553,7 +720,25 @@
                             maximumFractionDigits: 2
                         });
                     }
+
+                    document.querySelectorAll('#ledgerPrintArea table[data-ledger-table]').forEach(table => {
+                        const closingCell = table.querySelector('.ledger-closing');
+                        if (!closingCell) {
+                            return;
+                        }
+
+                        const balance = parseFloat(closingCell.textContent.replace(/,/g, '') || 0);
+                        const sectionTitle = table.closest('.mb-4')?.querySelector('.ledger-section-title');
+                        if (sectionTitle) {
+                            sectionTitle.classList.remove('ledger-balance-zero', 'ledger-balance-nonzero');
+                            sectionTitle.classList.add(Math.abs(balance) < 0.005
+                                ? 'ledger-balance-zero'
+                                : 'ledger-balance-nonzero');
+                        }
+                    });
                 }
+
+                window.recalculateLedgerTotals = recalculateTotals;
             }
         });
     </script>

@@ -140,9 +140,11 @@
         </div>
 
         <div class="summary-box">
-            <div><strong>@lang('messages.total_parties'):</strong> {{ $partySchedules->count() }}</div>
-            <div><strong>@lang('messages.total_scheduled_amount'):</strong> {{ number_format($partySchedules->sum('total_schedule'), 2) }}
-            </div>
+            <div><strong>@lang('messages.total_parties'):</strong> {{ $totalParties }}</div>
+            @if ($reportType !== 'payable')
+                <div><strong>@lang('messages.total_scheduled_amount'):</strong>
+                    {{ number_format($partySchedules->sum('total_schedule'), 2) }}</div>
+            @endif
             <div><strong>@lang('messages.total_ledger_entities'):</strong> {{ $ledgerAging->count() }}</div>
         </div>
 

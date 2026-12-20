@@ -51,10 +51,10 @@ class UpdateBookingApplicationJob implements ShouldQueue
                     $documentNo = 'B-A' . '-' . $booking->id;
                     AccountLedger::where('invoice_id', $booking->id)->where('document_number', $documentNo)->delete();
                     GeneralJournal::where('invoice_id', $booking->id)->where('document_number', $documentNo)->delete();
-                    StockLedger::where('invoice_id', $booking->id)->where('document_number', $documentNo)->where('product_id', $booking->product_id)->delete();
+                    // StockLedger::where('invoice_id', $booking->id)->where('document_number', $documentNo)->where('product_id', $booking->product_id)->delete();
                     AccountLedger::create($prepared['creditData']);
                     GeneralJournal::create($prepared['generalJournalCreditData']);
-                    StockLedger::create($prepared['stockLedgerData']);
+                    // StockLedger::create($prepared['stockLedgerData']);
                     if ($booking->commission > 0) {
                         AccountLedger::create($prepared['commissionCreditData']);
                         AccountLedger::create($prepared['commissionDebitData']);

@@ -15,6 +15,8 @@ use App\Http\Controllers\ConstructionModule\WorkProgressController;
 use App\Http\Controllers\ExecutiveReports\MonthlyReceivingReportController;
 use App\Http\Controllers\ExecutiveReports\MonthlyExpenseReportController;
 use App\Http\Controllers\ExecutiveReports\MonthlyPayableReportController;
+use App\Http\Controllers\ExecutiveReports\MonthlyIncomeReportController;
+use App\Http\Controllers\ExecutiveReports\MonthlyCashFlowReportController;
 use App\Http\Controllers\ExecutiveReports\NotebookController;
 use App\Http\Controllers\LandPurchase\LandRegistrationController;
 use App\Http\Controllers\LandPurchase\RegistryTypeController;
@@ -556,6 +558,24 @@ Route::middleware(['auth'])->group(function () {
         ->group(function () {
             Route::get('/payables', 'filter')->name('payables.filter');
             Route::get('/payables/report', 'report')->name('payables.report');
+        });
+
+    Route::prefix('executive-reports/monthly-reports')
+        ->name('executive-reports.monthly-reports.')
+        ->middleware('can:executive-reports.view')
+        ->controller(MonthlyIncomeReportController::class)
+        ->group(function () {
+            Route::get('/income', 'filter')->name('income.filter');
+            Route::get('/income/report', 'report')->name('income.report');
+        });
+
+    Route::prefix('executive-reports/monthly-reports')
+        ->name('executive-reports.monthly-reports.')
+        ->middleware('can:executive-reports.view')
+        ->controller(MonthlyCashFlowReportController::class)
+        ->group(function () {
+            Route::get('/cash-flow', 'filter')->name('cash-flow.filter');
+            Route::get('/cash-flow/report', 'report')->name('cash-flow.report');
         });
 
     Route::get(

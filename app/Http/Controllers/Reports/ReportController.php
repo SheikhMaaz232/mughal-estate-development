@@ -290,6 +290,7 @@ class ReportController extends Controller
 
     public function getBillAgingReport(Request $request)
     {
+        $reportType = $request->input('report_type', 'all');
 
         $asOfDate = null;
         if ($request->filled('as_of_date')) {
@@ -409,6 +410,11 @@ class ReportController extends Controller
         })->values();
 
         $ledgerAging = AccountLedger::with(['party', 'detailAccount'])
+            ->when($reportType === 'payable', function ($query) {
+                $query->whereHas('detailAccount', function ($accountQuery) {
+                    $accountQuery->where('main_head_id', 2);
+                });
+            })
             ->when($request->filled('project_id') && !in_array('all', (array) $request->project_id), function ($query) use ($request) {
                 $query->whereIn('project_id', (array) $request->project_id);
             })
@@ -463,7 +469,10 @@ class ReportController extends Controller
             return $schedule;
         });
 
-        $reportType = $request->input('report_type', 'all');
+        if ($reportType === 'payable') {
+            $partySchedules = collect();
+        }
+
         if ($reportType === 'receivable') {
             $ledgerAging = $ledgerAging->filter(function ($item) {
                 return $item->balance >= 0;
@@ -474,11 +483,16 @@ class ReportController extends Controller
             })->values();
         }
 
+        $totalParties = $reportType === 'payable'
+            ? $ledgerAging->pluck('party_id')->filter()->unique()->count()
+            : $partySchedules->count();
+
         return view('reports.bill-aging.billAgingReport', compact(
             'asOfDate',
             'reportType',
             'partySchedules',
-            'ledgerAging'
+            'ledgerAging',
+            'totalParties'
         ));
     }
 

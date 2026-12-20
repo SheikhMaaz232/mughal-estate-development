@@ -1588,7 +1588,7 @@
                             </li>
 
                             <li
-                                class="nav-main-item{{ request()->is('exective-reports*') || request()->is('exective-reports.direct-products.filter.*') || request()->routeIs('executive-reports.notebooks.*', 'executive-reports.monthly-reports.*', 'bank-receipt-voucher.approval-list', 'products.index', 'bookings.bookingListing', 'purchase-order.index', 'grn.index', 'purchase-invoice.index', 'plot-purchase-invoice.index', 'sale-invoice.index', 'purchase-return.index', 'bookingReturns.index', 'client-invoices.index', 'contractor-bills.index') ? ' open' : '' }}">
+                                class="nav-main-item{{ request()->is('exective-reports*') || request()->is('exective-reports.direct-products.filter.*') || request()->routeIs('executive-reports.notebooks.*', 'executive-reports.monthly-reports.*', 'reports.trial.balance.*', 'reports.balance.sheet.*', 'reports.profit.loss.*', 'reports.bill.aging.*', 'bank-receipt-voucher.approval-list', 'products.index', 'bookings.bookingListing', 'purchase-order.index', 'grn.index', 'purchase-invoice.index', 'plot-purchase-invoice.index', 'sale-invoice.index', 'purchase-return.index', 'bookingReturns.index', 'client-invoices.index', 'contractor-bills.index') ? ' open' : '' }}">
                                 @can('executive-reports.view')
                                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu"
                                         aria-haspopup="true" aria-expanded="true" href="#">
@@ -1710,8 +1710,8 @@
                                             </a>
                                         </li>
 
-                                        <li class="nav-main-item{{ request()->routeIs('executive-reports.monthly-reports.*') ? ' open' : '' }}">
-                                            <a class="nav-main-link nav-main-link-submenu{{ request()->routeIs('executive-reports.monthly-reports.*') ? ' active' : '' }}"
+                                        <li class="nav-main-item{{ request()->routeIs('executive-reports.monthly-reports.*', 'reports.trial.balance.*', 'reports.balance.sheet.*', 'reports.profit.loss.*', 'reports.bill.aging.*') ? ' open' : '' }}">
+                                            <a class="nav-main-link nav-main-link-submenu{{ request()->routeIs('executive-reports.monthly-reports.*', 'reports.trial.balance.*', 'reports.balance.sheet.*', 'reports.profit.loss.*', 'reports.bill.aging.*') ? ' active' : '' }}"
                                                 data-toggle="submenu" aria-haspopup="true" aria-expanded="true" href="#">
                                                 <span class="nav-main-link-name">@lang('menu.monthly-reports')</span>
                                             </a>
@@ -1732,6 +1732,48 @@
                                                     <a class="nav-main-link{{ request()->routeIs('executive-reports.monthly-reports.payables.*') ? ' active' : '' }}"
                                                         href="{{ route('executive-reports.monthly-reports.payables.filter') }}">
                                                         <span class="nav-main-link-name">@lang('menu.monthly-payable-report')</span>
+                                                    </a>
+                                                </li>
+                                                <li class="nav-main-item">
+                                                    <a class="nav-main-link{{ request()->routeIs('executive-reports.monthly-reports.income.*') ? ' active' : '' }}"
+                                                        href="{{ route('executive-reports.monthly-reports.income.filter') }}">
+                                                        <span class="nav-main-link-name">@lang('menu.monthly-income-report')</span>
+                                                    </a>
+                                                </li>
+                                                <li class="nav-main-item">
+                                                    <a class="nav-main-link{{ request()->routeIs('reports.trial.balance.*') ? ' active' : '' }}"
+                                                        href="{{ route('reports.trial.balance.view', ['as_of_date' => now()->endOfMonth()->format('d-m-Y')]) }}">
+                                                        <span class="nav-main-link-name">@lang('menu.monthly-trial-balance')</span>
+                                                    </a>
+                                                </li>
+                                                <li class="nav-main-item">
+                                                    <a class="nav-main-link{{ request()->routeIs('reports.profit.loss.*') ? ' active' : '' }}"
+                                                        href="{{ route('reports.profit.loss.view', ['from_date' => now()->startOfMonth()->format('Y-m-d'), 'to_date' => now()->endOfMonth()->format('Y-m-d')]) }}">
+                                                        <span class="nav-main-link-name">@lang('menu.monthly-profitability-report')</span>
+                                                    </a>
+                                                </li>
+                                                <li class="nav-main-item">
+                                                    <a class="nav-main-link{{ request()->routeIs('reports.balance.sheet.*') ? ' active' : '' }}"
+                                                        href="{{ route('reports.balance.sheet.view', ['as_of_date' => now()->endOfMonth()->format('d-m-Y')]) }}">
+                                                        <span class="nav-main-link-name">@lang('menu.monthly-balance-sheet')</span>
+                                                    </a>
+                                                </li>
+                                                <li class="nav-main-item">
+                                                    <a class="nav-main-link{{ request()->routeIs('executive-reports.monthly-reports.cash-flow.*') ? ' active' : '' }}"
+                                                        href="{{ route('executive-reports.monthly-reports.cash-flow.filter') }}">
+                                                        <span class="nav-main-link-name">@lang('menu.monthly-cash-flow-report')</span>
+                                                    </a>
+                                                </li>
+                                                <li class="nav-main-item">
+                                                    <a class="nav-main-link{{ request()->routeIs('reports.bill.aging.*') && request('report_type') === 'receivable' ? ' active' : '' }}"
+                                                        href="{{ route('reports.bill.aging.view', ['report_type' => 'receivable', 'as_of_date' => now()->endOfMonth()->format('d-m-Y')]) }}">
+                                                        <span class="nav-main-link-name">@lang('menu.monthly-receivables-aging')</span>
+                                                    </a>
+                                                </li>
+                                                <li class="nav-main-item">
+                                                    <a class="nav-main-link{{ request()->routeIs('reports.bill.aging.*') && request('report_type') === 'payable' ? ' active' : '' }}"
+                                                        href="{{ route('reports.bill.aging.view', ['report_type' => 'payable', 'as_of_date' => now()->endOfMonth()->format('d-m-Y')]) }}">
+                                                        <span class="nav-main-link-name">@lang('menu.monthly-payables-aging')</span>
                                                     </a>
                                                 </li> --}}
                                             </ul>
